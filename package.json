@@ -1,0 +1,12 @@
+{
+  "name": "active-task-tracker",
+  "version": "1.0.0",
+  "description": "Task & Project Tracker with an Active SQLite Database (ECA Triggers + Real-Time SSE) and Live Physical Representation Visualizer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

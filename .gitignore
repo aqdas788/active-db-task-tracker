@@ -1,0 +1,13 @@
+# Runtime SQLite database files (auto-created on startup with demo seed)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+*.log

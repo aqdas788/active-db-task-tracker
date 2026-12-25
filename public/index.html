@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ActiveDB Task Tracker · Live Physical Representation</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">⚡</div>
+      <div>
+        <h1>ActiveDB Task Tracker</h1>
+        <p class="subtitle">Real SQLite ECA Triggers · Live SSE Sync · Animated Physical Signal &amp; Disk Inspector</p>
+      </div>
+    </div>
+
+    <div class="topbar-telemetry">
+      <button class="btn btn-cmd btn-sm" id="btnOpenCmd" title="Open Quick Actions & Search (Ctrl+K)">
+        ⌘K Quick Actions
+      </button>
+      <div class="theme-switcher" role="group" aria-label="Color Theme" title="Switch live CSS theme">
+        <button type="button" class="theme-dot active" data-theme-pick="cyber" style="--swatch:#06b6d4" title="Cyber Slate (Default)"></button>
+        <button type="button" class="theme-dot" data-theme-pick="synth" style="--swatch:#ec4899" title="Neon Synthwave"></button>
+        <button type="button" class="theme-dot" data-theme-pick="matrix" style="--swatch:#22c55e" title="Emerald Matrix"></button>
+        <button type="button" class="theme-dot" data-theme-pick="daylight" style="--swatch:#f59e0b" title="Solar Daylight"></button>
+      </div>
+      <div class="pill pill-sse" id="sseStatusPill" title="Server-Sent Events real-time stream & live ping">
+        <span class="pulse-dot"></span>
+        <span id="sseStatusText">Connecting SSE...</span>
+      </div>
+      <div class="pill pill-presence" id="presencePill" title="Click to change your live display name">
+        <span>👤</span>
+        <span id="presenceText">You</span>
+      </div>
+      <div class="pill pill-disk" id="diskMeterPill" title="Live on-disk SQLite file size">
+        <span>💾</span>
+        <span id="diskMeterText">DB: 0 KB · WAL: 0 KB</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnToggleSound" title="Toggle subtle real-time Web Audio cues">
+        🔇 Sound
+      </button>
+      <button class="btn btn-secondary btn-sm" id="btnCheckpointTop" title="Run PRAGMA wal_checkpoint(TRUNCATE)">
+        Flush WAL → Disk
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btnResetDemo" title="Reset sample projects & tasks">
+        Reset Demo
+      </button>
+      <button class="btn btn-notif btn-sm" id="btnMarkRead" title="Mark all notifications read">
+        🔔 <span id="unreadBadge" class="badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO: ANIMATED PHYSICAL PACKET VISUALIZER STAGE -->
+  <section class="packet-stage" id="packetStage" aria-label="Animated Physical Packet Visualizer">
+    <div class="packet-stage-header">
+      <div class="packet-stage-title">
+        <span class="stage-dot" id="stageStatusDot"></span>
+        <div>
+          <h2>Live Physical Packet Visualizer</h2>
+          <p class="hint" id="packetTickerText">Drag a Kanban card, add a task, or flush WAL to watch a live packet travel across all 5 physical layers.</p>
+        </div>
+      </div>
+
+      <div class="packet-stage-controls">
+        <button class="btn btn-demo btn-sm" id="btnLiveDemo" title="Run an automated 3-step live Active DB showcase">
+          ▶ Live Guided Demo
+        </button>
+        <div class="speed-toggle" role="group" aria-label="Animation speed">
+          <button class="speed-btn active" data-speed="1" title="Normal real-time animation">Live 1x</button>
+          <button class="speed-btn" data-speed="2.6" title="Educational slow-motion trace">Slow-Mo</button>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnReplayPacket" disabled title="Replay the last physical signal animation (R)">
+          ↻ Replay Packet
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btnCollapseStage" title="Collapse or expand visualizer">
+          Hide
+        </button>
+      </div>
+    </div>
+
+    <div class="packet-stage-body" id="packetStageBody">
+      <div class="signal-track" id="signalTrack">
+        <!-- Animated SVG Wire Track -->
+        <div class="wire-rail" aria-hidden="true">
+          <div class="wire-base"></div>
+          <div class="wire-progress" id="wireProgress"></div>
+          <div class="signal-orb" id="signalOrb">
+            <span class="orb-core"></span>
+            <span class="orb-label" id="orbLabel">JSON</span>
+          </div>
+        </div>
+
+        <!-- 5 Physical Nodes -->
+        <div class="nodes-grid">
+          <button type="button" class="pnode node-1" data-node="1">
+            <div class="pnode-top">
+              <span class="pnode-step">STEP 1</span>
+              <span class="pnode-icon">🖥️</span>
+            </div>
+            <div class="pnode-name">Browser DOM</div>
+            <div class="pnode-sub">UI Event → HTTP JSON</div>
+            <div class="pnode-badge" id="nodeBadge1">Idle</div>
+          </button>
+
+          <button type="button" class="pnode node-2" data-node="2">
+            <div class="pnode-top">
+              <span class="pnode-step">STEP 2</span>
+              <span class="pnode-icon">⚙️</span>
+            </div>
+            <div class="pnode-name">Node.js API</div>
+            <div class="pnode-sub">127.0.0.1:3456 · SQL Txn</div>
+            <div class="pnode-badge" id="nodeBadge2">Idle</div>
+          </button>
+
+          <button type="button" class="pnode node-3" data-node="3">
+            <div class="pnode-top">
+              <span class="pnode-step">STEP 3</span>
+              <span class="pnode-icon">⚡</span>
+            </div>
+            <div class="pnode-name">Active DB ECA</div>
+            <div class="pnode-sub">SQLite Trigger Cascade</div>
+            <div class="pnode-badge" id="nodeBadge3">Idle</div>
+            <div class="eca-sparks" id="ecaSparks">
+              <span class="spark-pill" id="sparkProjects">projects</span>
+              <span class="spark-pill" id="sparkAudit">audit_log</span>
+              <span class="spark-pill" id="sparkNotif">notifications</span>
+            </div>
+          </button>
+
+          <button type="button" class="pnode node-4" data-node="4">
+            <div class="pnode-top">
+              <span class="pnode-step">STEP 4</span>
+              <span class="pnode-icon">💾</span>
+            </div>
+            <div class="pnode-name">NTFS Disk / WAL</div>
+            <div class="pnode-sub">4KB B-Tree Pages &amp; Frames</div>
+            <div class="pnode-badge" id="nodeBadge4">Idle</div>
+          </button>
+
+          <button type="button" class="pnode node-5" data-node="5">
+            <div class="pnode-top">
+              <span class="pnode-step">STEP 5</span>
+              <span class="pnode-icon">📡</span>
+            </div>
+            <div class="pnode-name">SSE Live Push</div>
+            <div class="pnode-sub">/api/events → All Tabs</div>
+            <div class="pnode-badge" id="nodeBadge5">Idle</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- LEFT: TASK & PROJECT TRACKER -->
+    <section class="panel tracker-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Projects &amp; Workspace</h2>
+          <p class="hint">Drag cards across columns or click any task to open its detail drawer</p>
+        </div>
+        <div class="header-actions">
+          <div class="view-switcher" role="tablist" aria-label="Workspace view">
+            <button class="vtab active" data-view="kanban">Kanban</button>
+            <button class="vtab" data-view="list">List</button>
+            <button class="vtab" data-view="analytics">Analytics</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnToggleNewProject">+ Project</button>
+        </div>
+      </div>
+
+      <!-- New Project Inline Form -->
+      <form id="newProjectForm" class="inline-card hidden">
+        <div class="form-row">
+          <input type="text" id="projNameInput" placeholder="Project name (e.g., Q4 Cloud Migration)" required />
+          <input type="text" id="projDescInput" placeholder="Short description" />
+          <button type="submit" class="btn btn-primary btn-sm">Create</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCancelProject">Cancel</button>
+        </div>
+      </form>
+
+      <!-- Projects Grid -->
+      <div class="projects-grid" id="projectsGrid"></div>
+
+      <!-- Quick Add Task Form -->
+      <form id="newTaskForm" class="task-form-card">
+        <div class="form-title">Create Task <span class="micro-tag">Triggers: INSERT sync + Critical escalation</span></div>
+        <div class="task-form-grid">
+          <input type="text" id="taskTitleInput" placeholder="Task title (try setting Critical priority!)" required />
+          <select id="taskProjectSelect" required></select>
+          <input type="text" id="taskAssigneeInput" placeholder="Assignee" value="Amina" />
+          <select id="taskPrioritySelect">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical ⚡</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Add Task</button>
+        </div>
+      </form>
+
+      <!-- Search & Filter Bar -->
+      <div class="search-filter-bar">
+        <div class="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="taskSearchInput" placeholder="Search tasks by title, assignee, notes, or #id..." />
+        </div>
+        <select id="priorityFilterSelect" class="filter-select" aria-label="Filter by priority">
+          <option value="all">All Priorities</option>
+          <option value="critical">Critical ⚡</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+
+      <!-- Project Filter Pills -->
+      <div class="section-subheader">
+        <div class="filter-pills" id="projectFilterBar"></div>
+        <span class="hint" id="taskCountLabel">0 tasks</span>
+      </div>
+
+      <!-- VIEW 1: DRAG-AND-DROP KANBAN BOARD -->
+      <div class="view-pane active" id="view-kanban">
+        <div class="kanban-board" id="kanbanBoard">
+          <div class="kanban-col" data-status="todo">
+            <div class="kanban-col-head">
+              <span class="col-dot todo"></span>
+              <strong>Todo</strong>
+              <span class="col-count" id="count-todo">0</span>
+            </div>
+            <div class="kanban-dropzone" id="col-todo" data-status="todo"></div>
+          </div>
+
+          <div class="kanban-col" data-status="in_progress">
+            <div class="kanban-col-head">
+              <span class="col-dot in_progress"></span>
+              <strong>In Progress</strong>
+              <span class="col-count" id="count-in_progress">0</span>
+            </div>
+            <div class="kanban-dropzone" id="col-in_progress" data-status="in_progress"></div>
+          </div>
+
+          <div class="kanban-col" data-status="done">
+            <div class="kanban-col-head">
+              <span class="col-dot done"></span>
+              <strong>Done</strong>
+              <span class="col-count" id="count-done">0</span>
+            </div>
+            <div class="kanban-dropzone" id="col-done" data-status="done"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: LIST VIEW -->
+      <div class="view-pane" id="view-list">
+        <div class="tasks-list" id="tasksList"></div>
+      </div>
+
+      <!-- VIEW 3: LIVE ANALYTICS CHARTS -->
+      <div class="view-pane" id="view-analytics">
+        <div class="analytics-grid" id="analyticsContainer"></div>
+      </div>
+
+      <!-- Live Notifications & Trigger Audit Feed -->
+      <div class="feed-box">
+        <div class="feed-tabs">
+          <button class="subtab active" data-feed="notifications">
+            Live Trigger Notifications <span class="mini-count" id="notifCount">0</span>
+          </button>
+          <button class="subtab" data-feed="audit">
+            Database Trigger Audit Log <span class="mini-count" id="auditCount">0</span>
+          </button>
+        </div>
+        <div id="feedContent" class="feed-content"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE PHYSICAL REPRESENTATION INSPECTOR -->
+    <section class="panel inspector-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Physical Representation Live Inspector</h2>
+          <p class="hint">Click any node in the visualizer above or tab below to inspect real bytes &amp; SQL</p>
+        </div>
+      </div>
+
+      <div class="inspector-tabs">
+        <button class="itab active" data-tab="pipeline">1. 5-Step Pipeline</button>
+        <button class="itab" data-tab="eca">2. ECA Rules (Triggers)</button>
+        <button class="itab" data-tab="disk">3. Disk &amp; 4KB Pages</button>
+        <button class="itab" data-tab="tables">4. Live SQLite Tables</button>
+      </div>
+
+      <!-- TAB 1: 5-STEP PHYSICAL PIPELINE -->
+      <div class="itab-pane active" id="pane-pipeline">
+        <div class="trace-history-bar">
+          <span class="trace-history-label">Recent Transactions:</span>
+          <div class="trace-chips" id="traceChips"></div>
+        </div>
+        <div id="pipelineContainer" class="pipeline-container"></div>
+      </div>
+
+      <!-- TAB 2: ECA RULES -->
+      <div class="itab-pane" id="pane-eca">
+        <div class="eca-banner">
+          <strong>Active Database Mode:</strong> Toggle any rule OFF and drag a Kanban card — the SQLite trigger's
+          <code>WHEN</code> clause reads <code>eca_rules_config</code> in real time and skips firing!
+        </div>
+        <div id="ecaRulesList" class="eca-rules-list"></div>
+      </div>
+
+      <!-- TAB 3: PHYSICAL DISK & 4KB PAGES -->
+      <div class="itab-pane" id="pane-disk">
+        <div id="diskVisualizer" class="disk-visualizer"></div>
+      </div>
+
+      <!-- TAB 4: LIVE SQLITE TABLES -->
+      <div class="itab-pane" id="pane-tables">
+        <div class="table-switcher" id="tableSwitcher">
+          <button class="tswitch active" data-table="projects">projects</button>
+          <button class="tswitch" data-table="tasks">tasks</button>
+          <button class="tswitch" data-table="audit_log">audit_log</button>
+          <button class="tswitch" data-table="notifications">notifications</button>
+          <button class="tswitch" data-table="eca_rules_config">eca_rules_config</button>
+        </div>
+        <div id="rawTableContainer" class="raw-table-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER TASK DETAIL DRAWER -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="task-drawer hidden" id="taskDrawer" aria-label="Task Details">
+    <div class="drawer-head">
+      <div>
+        <span class="step-num" id="drawerTaskIdBadge">TASK #0</span>
+        <h3>Edit Task Details</h3>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnCloseDrawer" aria-label="Close drawer">✕</button>
+    </div>
+
+    <form id="drawerForm" class="drawer-form">
+      <label class="field-label">
+        <span>Task Title</span>
+        <input type="text" id="drawerTitle" required />
+      </label>
+
+      <div class="drawer-grid-2">
+        <label class="field-label">
+          <span>Project</span>
+          <select id="drawerProject"></select>
+        </label>
+        <label class="field-label">
+          <span>Assignee</span>
+          <input type="text" id="drawerAssignee" />
+        </label>
+      </div>
+
+      <div class="drawer-grid-2">
+        <label class="field-label">
+          <span>Status (fires ECA sync)</span>
+          <select id="drawerStatus">
+            <option value="todo">Todo</option>
+            <option value="in_progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+        <label class="field-label">
+          <span>Priority (Critical escalates ⚡)</span>
+          <select id="drawerPriority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical ⚡</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field-label">
+        <span>Due Date</span>
+        <input type="date" id="drawerDueDate" />
+      </label>
+
+      <label class="field-label">
+        <span>Notes / Implementation Details</span>
+        <textarea id="drawerNotes" rows="4" placeholder="Add context, acceptance criteria, or trigger notes..."></textarea>
+      </label>
+
+      <div class="drawer-meta-box" id="drawerMetaBox"></div>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn-del" id="btnDrawerDelete">Delete Task</button>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnDrawerCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save &amp; Run SQL UPDATE</button>
+        </div>
+      </div>
+    </form>
+  </aside>
+
+  <!-- COMMAND PALETTE (Ctrl+K) -->
+  <div class="cmd-backdrop hidden" id="cmdBackdrop"></div>
+  <div class="cmd-modal hidden" id="cmdModal" role="dialog" aria-modal="true" aria-label="Quick Actions Command Palette">
+    <div class="cmd-input-row">
+      <span class="cmd-icon">⌘</span>
+      <input type="text" id="cmdInput" placeholder="Type a command or search any task... (e.g., demo, flush, analytics, #3)" autocomplete="off" />
+      <kbd class="kbd">ESC</kbd>
+    </div>
+    <div class="cmd-list" id="cmdList"></div>
+    <div class="cmd-foot">
+      <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> Navigate</span>
+      <span><kbd class="kbd">Enter</kbd> Run</span>
+      <span><kbd class="kbd">Ctrl+K</kbd> Toggle</span>
+    </div>
+  </div>
+
+  <!-- KEYBOARD SHORTCUTS & LIVE SYNC FOOTER -->
+  <footer class="shortcut-bar">
+    <div class="shortcut-items">
+      <span><kbd class="kbd">Ctrl+K</kbd> Actions</span>
+      <span><kbd class="kbd">/</kbd> Search</span>
+      <span><kbd class="kbd">N</kbd> New Task</span>
+      <span><kbd class="kbd">1</kbd><kbd class="kbd">2</kbd><kbd class="kbd">3</kbd> Views</span>
+      <span><kbd class="kbd">R</kbd> Replay Packet</span>
+      <span>💡 Double-click any task title to rename inline</span>
+    </div>
+    <div class="live-sync-clock" id="liveSyncClock">Synced just now</div>
+  </footer>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
